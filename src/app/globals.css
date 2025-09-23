@@ -22,5 +22,24 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* 使用 layout 中定义的 Geist 字体变量（回退到常见无衬线字体） */
+  font-family: var(--font-sans, Arial, Helvetica, sans-serif);
+  /* 提高可读性：增大基础字号、行高与字重，开启字体平滑 */
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 标题更醒目，便于阅读 */
+h1, h2, h3, h4 {
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+/* 小屏幕适配：降低根字号以避免布局问题 */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
 }
