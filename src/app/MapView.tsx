@@ -15,10 +15,11 @@ const DefaultIcon = L.icon({
 });
 L.Marker.prototype.options.icon = DefaultIcon;
 
-export default function MapView({ lat, lon, city, weather }: { lat: number; lon: number; city: string; weather?: any }) {
+import type { WeatherData } from "../types/weather";
+
+export default function MapView({ lat, lon, city, weather }: { lat: number; lon: number; city: string; weather?: WeatherData }) {
   useEffect(() => {
-    // 解决地图样式丢失问题
-    import("leaflet/dist/leaflet.css");
+    // MapView 在客户端渲染；Leaflet CSS 已在全局 layout 中导入
   }, []);
 
   return (

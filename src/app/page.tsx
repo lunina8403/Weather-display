@@ -1,17 +1,21 @@
+"use client";
 import { useState } from "react";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 // 动态导入地图组件，避免 SSR 报错
 const MapView = dynamic(() => import("./MapView"), { ssr: false });
+
+import type { WeatherData, HistoryWeather } from "../types/weather";
 
 const API_KEY = "46c2bd484b07ad3f9105ba361d1aed31";
 
 export default function Home() {
   const [city, setCity] = useState("");
-  const [weather, setWeather] = useState<any>(null);
+  const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [date, setDate] = useState("");
-  const [historyWeather, setHistoryWeather] = useState<any>(null);
+  const [historyWeather, setHistoryWeather] = useState<HistoryWeather | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
   // 查询实时天气
@@ -33,8 +37,8 @@ export default function Home() {
       }
       const data = await res.json();
       setWeather(data);
-    } catch (e: any) {
-      setError(e.message || "查询失败");
+    } catch (e: unknown) {
+      setError((e as Error)?.message || String(e) || "查询失败");
     } finally {
       setLoading(false);
     }
@@ -68,13 +72,12 @@ export default function Home() {
       if (!hisRes.ok) throw new Error("历史天气获取失败");
       const hisData = await hisRes.json();
       setHistoryWeather({ ...hisData, city: geoData[0].name });
-    } catch (e: any) {
-      setError(e.message || "历史天气查询失败");
-    } finally {
-      setLoadingHistory(false);
-    }
-  };
-  };
+    } catch (e: unknown) {
+      setError((e as Error)?.message || String(e) || "历史天气查询失败");
+      } finally {
+        setLoadingHistory(false);
+      }
+    };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-100 to-blue-300 p-4">
@@ -120,9 +123,11 @@ export default function Home() {
               <span className="text-base px-2 py-1 rounded bg-blue-100 text-blue-600">{weather.sys.country}</span>
             </h2>
             <div className="flex items-center gap-6 mb-4">
-              <img
+              <Image
                 src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@4x.png`}
                 alt={weather.weather[0].description}
+                width={96}
+                height={96}
                 className="w-24 h-24 drop-shadow-lg"
               />
               <span className="text-2xl font-semibold text-blue-800 capitalize">
@@ -153,9 +158,11 @@ export default function Home() {
             <span className="text-base px-2 py-1 rounded bg-purple-100 text-purple-600">{date}</span>
           </h2>
           <div className="flex items-center gap-6 mb-4">
-            <img
+            <Image
               src={`https://openweathermap.org/img/wn/${historyWeather.current.weather[0].icon}@4x.png`}
               alt={historyWeather.current.weather[0].description}
+              width={96}
+              height={96}
               className="w-24 h-24 drop-shadow-lg"
             />
             <span className="text-2xl font-semibold text-purple-800 capitalize">
@@ -173,8 +180,8 @@ export default function Home() {
           </div>
         </div>
       )}
-      <footer className="mt-10 text-gray-500 text-sm">Powered by OpenWeatherMap</footer>
 
+      <footer className="mt-10 text-gray-500 text-sm">Powered by OpenWeatherMap</footer>
       <style jsx global>{`
         .animate-fade-in {
           animation: fadeIn 1s ease;
@@ -184,48 +191,6 @@ export default function Home() {
           to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
-    </div>
-  );
-}
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
